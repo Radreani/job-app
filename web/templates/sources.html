@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Sources</h1>
+<p class="muted">Where the job watch looks: {{ counts.companies }} companies, {{ counts.boards }} job boards and
+  {{ counts.searches }} searches (see <code>watchlist.yaml</code>). Each run suggests new places to look.
+  <strong>Add</strong> puts one on the watch list for the next run; <strong>Decline</strong> means it won't be suggested again.</p>
+
+<h2>Waiting for you {% if pending %}<span class="stage-count">{{ pending | length }}</span>{% endif %}</h2>
+{% for i in pending %}
+<div class="card listing">
+  <div style="flex:1">
+    <h3><span class="badge">{{ i.type }}</span> {{ i.name }}</h3>
+    <div class="meta">{{ i.why }}</div>
+    <div class="meta small">
+      {% if i.url %}<a href="{{ i.url }}" target="_blank" rel="noopener">{{ i.url }}</a>{% endif %}
+      {% if i.find and not i.url %}Will be found by searching: "{{ i.find }}"{% endif %}
+      {% if i.date %} · suggested {{ i.date }}{% endif %}
+    </div>
+  </div>
+  <div class="actions">
+    <form method="post" action="{{ url_for('source_action', idea_id=i.id, action='add') }}" class="actions">
+      {% if i.type == 'search' %}
+        <input type="text" name="query" value="{{ i.query or i.name }}" style="min-width:22rem" title="You can edit the search before adding it">
+      {% endif %}
+      <button type="submit">Add</button>
+    </form>
+    <form method="post" action="{{ url_for('source_action', idea_id=i.id, action='decline') }}">
+      <button type="submit" class="secondary">Decline</button>
+    </form>
+  </div>
+</div>
+{% else %}
+<div class="card"><p class="muted" style="margin:0">No new suggestions right now. The job watch adds ideas here after its weekday runs.</p></div>
+{% endfor %}
+
+{% if done %}
+<h2>Decided</h2>
+<div class="card">
+  <table>
+    <tr><th>Decision</th><th>Type</th><th>Source</th><th>Date</th></tr>
+    {% for i in done %}
+    <tr>
+      <td><span class="badge {{ 'applied' if i.status == 'added' else 'closed' }}">{{ i.status }}</span></td>
+      <td class="small">{{ i.type }}</td>
+      <td>{{ i.name }}{% if i.url %} · <a class="small" href="{{ i.url }}" target="_blank" rel="noopener">link</a>{% endif %}</td>
+      <td class="small muted">{{ i.decided }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

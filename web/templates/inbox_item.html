@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="small"><a href="{{ url_for('inbox') }}">← Inbox</a></p>
+<h1>{{ head.title or name }}</h1>
+<p class="muted">{{ head.company }}{% if head.location %} · {{ head.location }}{% endif %}{% if head.salary %} · {{ head.salary }}{% endif %}</p>
+{% if rec %}
+<div class="card small rec-box">
+  <strong>Recommended salary:</strong> {{ rec.recommended }}{% if rec.rough %} <span class="badge">rough estimate</span>{% endif %}
+  &nbsp;·&nbsp; <strong>Enter on forms:</strong> {{ rec.form_answer }}
+  <button type="button" class="secondary" style="padding:.15rem .6rem;margin-left:.3rem" data-copy="{{ rec.form_answer }}">Copy</button>
+  <div class="small muted" style="margin-top:.2rem">{{ rec.basis }}</div>
+</div>
+{% endif %}
+
+<div class="card">
+  {% if tailored %}
+    <p>You've already tailored an application for this listing.</p>
+    <a class="button" href="{{ url_for('application', name=stem) }}">Open the application</a>
+  {% else %}
+    <p style="margin-top:0">To apply, paste this into Claude Code (it writes the resume and cover letter, then you can review them under <strong>Applications</strong>):</p>
+    <div class="copy-row">
+      <code>Tailor my resume for jobs/inbox/{{ name }}</code>
+      <button type="button" data-copy="Tailor my resume for jobs/inbox/{{ name }}">Copy</button>
+    </div>
+  {% endif %}
+  {% if head.link %}<p class="small" style="margin-bottom:0"><a href="{{ head.link }}" target="_blank" rel="noopener">Open the original posting ↗</a></p>{% endif %}
+</div>
+
+<div class="card"><pre class="posting">{{ text }}</pre></div>
+{% endblock %}

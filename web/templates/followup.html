@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="small"><a href="{{ url_for('tracker') }}">← Tracker</a></p>
+<div class="toolbar">
+  <h1>Follow-up note{% if row %}: {{ row.Company }}{% endif %}</h1>
+  <div class="actions">
+    <button type="button" class="secondary" data-copy="{{ note_text }}">Copy all</button>
+    {% if key %}
+    <form method="post" action="{{ url_for('followup_done') }}">
+      <input type="hidden" name="key" value="{{ key }}">
+      <button type="submit">I sent it: mark followed up</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+<p class="small muted">Drafted by Claude in your voice. Replace [Name] with the person's name, and edit anything that doesn't sound like you before sending.</p>
+<div class="card markdown">{{ note_html | safe }}</div>
+{% endblock %}

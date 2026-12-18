@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ p.contact.name }} Cover Letter</title>
+<style>
+  @page { size: Letter; margin: 0.9in 1in; }
+  body { font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-height: 1.45;
+         color: #1a1a1a; max-width: 8.5in; margin: 0 auto; padding: 0.8in 1in; }
+  @media print { body { padding: 0; } }
+  .name { font-size: 16pt; font-weight: 700; color: #1f3a5f; }
+  .contact { font-size: 10pt; margin-bottom: 28px; }
+  p { margin: 0 0 12px; white-space: pre-line; }
+</style>
+</head>
+<body>
+  <div class="name">{{ p.contact.name }}</div>
+  <div class="contact">
+    {{ p.contact.location | clean }}{% if p.contact.phone %} · {{ p.contact.phone }}{% endif %}{% if p.contact.email %} · {{ p.contact.email }}{% endif %}
+  </div>
+  {% for para in paragraphs %}<p>{{ para }}</p>
+  {% endfor %}
+</body>
+</html>

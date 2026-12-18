@@ -1,0 +1,57 @@
+# Job search settings for search.py
+#
+# API credentials are NOT stored here. Set them as environment variables (see README):
+#   Adzuna:  ADZUNA_APP_ID, ADZUNA_APP_KEY
+#   USAJOBS: USAJOBS_API_KEY, USAJOBS_EMAIL  (the email you registered with)
+#
+# Adzuna's free trial is 25 calls total, and each query below uses 1 call per run.
+
+# Each query runs against every enabled source. "remote" in the query helps Adzuna find remote roles.
+queries:
+  - "remote machine learning engineer"
+  - "remote software engineer healthcare"
+  - "remote software engineer animal health"
+  - "remote python software engineer"
+  - "hybrid software engineer"
+
+location: "Springfield, IL"         # your city: hybrid roles must be commutable from here
+radius_miles: 25                    # USAJOBS only: area around your location
+max_days_old: 14
+results_per_query: 25
+
+# Listings whose title contains any of these are skipped.
+exclude_title_words: ["principal", "staff", "director", "manager", "intern", "sales"]
+
+sources:
+  adzuna:
+    enabled: true
+    salary_min: 0         # e.g. 80000; 0 = no filter
+    full_time: true
+  usajobs:
+    enabled: true
+    remote: null          # true = remote only, false = no remote, null = both
+
+# Ranking: what you want gets a boost; what you'd rather avoid gets flagged (still shown).
+preferences:
+  boost_remote: 6         # listing mentions remote / work from home
+  boost_hybrid: 3
+  impact_terms:           # each one found adds 2 (max 8)
+    - animal
+    - veterinary
+    - pet
+    - wildlife
+    - conservation
+    - healthcare
+    - patient
+    - clinical
+    - accessibility
+    - education
+    - nonprofit
+    - climate
+    - public health
+    - mental health
+  avoid_terms: [defense, weapons, missile, munitions, "DoD", "TS/SCI"]   # flagged, minus 4
+
+flags:
+  max_years_required: 5           # flag if a listing asks for more years than this
+  clearance_held: "secret"

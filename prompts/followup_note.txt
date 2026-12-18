@@ -1,0 +1,44 @@
+You are helping the candidate follow up on a job application. Work in the project folder.
+
+Application: {{ROLE}} at {{COMPANY}}
+Applied: {{APPLIED}}
+This is his {{COUNT}} follow-up.
+Files: output/{{FOLDER}}/ (cover_letter.json, resume.json) and the original listing at {{LISTING}}.
+
+Read first:
+- profile/voice.md: the candidate's writing voice. Follow it closely (friendly, direct, plain words, no AI-cliché
+  phrases like "I hope this message finds you well", "I wanted to circle back", "I'm excited to").
+- profile/master_profile.yaml: the ONLY source of facts about the candidate. Don't add any fact that isn't in it.
+- output/{{FOLDER}}/cover_letter.json: what he already told them, so the note doesn't repeat it word for word.
+- The listing, to pick one specific thing about the role to mention.
+
+Write the file output/{{FOLDER}}/followup_note.md in this exact structure (Markdown):
+
+# Follow-up: {{ROLE}} at {{COMPANY}}
+
+**Who to send it to:** one or two sentences of practical advice: e.g. search LinkedIn for "{{COMPANY}} recruiter"
+or "{{COMPANY}} talent acquisition", or a hiring manager/engineering lead for the team, and which to prefer.
+
+## LinkedIn connection note (under 300 characters)
+<a short note that fits LinkedIn's 300-character connection-request limit, starting "Hi [Name],">
+
+## LinkedIn message or email
+**Subject (for email):** <short subject line>
+
+<4–7 sentences, about 80–120 words, starting "Hi [Name],": says he applied for the role on {{APPLIED}},
+gives ONE specific reason he's a good fit tied to something in the listing (from the profile), says he's still
+very interested, and closes warmly and simply. For a second follow-up, make it shorter and lighter, and don't
+repeat the first note's angle.>
+
+Thanks,
+<the candidate's name from the profile>
+<the LinkedIn URL from the profile>
+
+Rules:
+- Never invent a recruiter's name; always use [Name].
+- Never mention salary, pay flexibility, the layoff, or anything negative about past employers.
+- Don't sound pushy or impatient. No guilt ("I haven't heard back").
+- End the message body without a thank-you sentence, since the sign-off already says "Thanks,". Never thank twice.
+- Write only that one file. Change nothing else.
+
+Finish by printing one line: "Done: output/{{FOLDER}}/followup_note.md".

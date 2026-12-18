@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="toolbar">
+  <div>
+    <h1>Inbox</h1>
+    <p class="muted">Saved job listings, newest first. Open one to read it or to get the tailoring command.</p>
+  </div>
+  <div class="actions">
+    {% if show_all %}
+      <a class="button secondary" href="{{ url_for('inbox') }}">Hide skipped &amp; closed</a>
+    {% else %}
+      <a class="button secondary" href="{{ url_for('inbox', all=1) }}">Show everything</a>
+    {% endif %}
+  </div>
+</div>
+
+{% for it in items %}
+<div class="card listing">
+  <div>
+    <h3><a href="{{ url_for('inbox_item', name=it.file) }}">{{ it.title or it.file }}</a></h3>
+    <div class="meta">{{ it.company }}{% if it.location %} · {{ it.location }}{% endif %}</div>
+    <div class="meta small">{% if it.salary %}{{ it.salary }}{% endif %}{% if it.posted %} · Posted {{ it.posted }}{% endif %}</div>
+  </div>
+  <div>{% if it.status %}<span class="badge {{ it.status }}">{{ it.status }}</span>{% endif %}</div>
+</div>
+{% else %}
+<div class="card"><p class="muted">The inbox is empty.</p></div>
+{% endfor %}
+{% endblock %}

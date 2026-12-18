@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="toolbar">
+  <div>
+    <h1>Applications</h1>
+    <p class="muted">Tailored resumes and cover letters, most recent first.</p>
+  </div>
+  <div class="actions">
+    {% if show_all %}
+      <a class="button secondary" href="{{ url_for('applications') }}">Hide skipped &amp; closed</a>
+    {% elif hidden %}
+      <a class="button secondary" href="{{ url_for('applications', all=1) }}">Show skipped &amp; closed ({{ hidden }})</a>
+    {% endif %}
+  </div>
+</div>
+
+{% for it in items %}
+<div class="card listing">
+  <div>
+    <h3><a href="{{ url_for('application', name=it.name) }}">{{ it.name.replace('-', ' ').title() }}</a>
+      {% if it.status %}<span class="badge {{ it.status }}" style="margin-left:.4rem;vertical-align:middle">{{ it.status }}</span>{% endif %}</h3>
+    <div class="meta small">
+      {% if it.issues %}<span style="color:var(--warn)">{{ it.issues }} accuracy warning(s)</span>{% else %}Accuracy check passed{% endif %}
+      {% if it.answers %} · has saved form answers{% endif %}
+    </div>
+    <div style="margin-top:.3rem"><span class="rv {{ it.review.level }}">{{ it.review.label }}</span></div>
+  </div>
+  <div class="actions">
+    {% if it.files.resume_pdf %}<a class="button secondary" href="{{ url_for('output_file', name=it.name, filename=it.files.resume_pdf) }}" target="_blank">Resume PDF</a>{% endif %}
+    {% if it.files.letter_pdf %}<a class="button secondary" href="{{ url_for('output_file', name=it.name, filename=it.files.letter_pdf) }}" target="_blank">Cover letter PDF</a>{% endif %}
+    <button type="button" class="secondary" data-open-folder="{{ url_for('open_folder', name=it.name) }}">Open folder</button>
+    <a class="button" href="{{ url_for('application', name=it.name) }}">Open</a>
+  </div>
+</div>
+{% else %}
+<div class="card"><p class="muted">No applications yet. Open a listing in the Inbox to get started.</p></div>
+{% endfor %}
+{% endblock %}

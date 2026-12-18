@@ -1,0 +1,7 @@
+output/*
+!output/.gitkeep
+__pycache__/
+.env
+.venv/
+jobs/inbox/.seen.json
+jobs/tailor_runs/

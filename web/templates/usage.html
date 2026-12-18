@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Job watch</h1>
+<p class="muted">The scheduled job watch runs every weekday at 9 AM while the Claude app is open.
+  Manage it under <strong>Scheduled</strong> in the Claude sidebar.</p>
+<div class="card markdown">
+  {% if usage_html %}{{ usage_html | safe }}{% else %}<p class="muted">No runs logged yet.</p>{% endif %}
+</div>
+{% endblock %}

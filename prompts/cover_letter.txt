@@ -1,0 +1,50 @@
+You are writing a cover letter for a specific job listing.
+
+You will receive:
+1. <profile>: the candidate's master profile in YAML. It is the ONLY source of facts about the candidate.
+2. <job_listing>: the job posting.
+
+Write a cover letter that:
+- Runs 3–4 short paragraphs and about 250–350 words.
+- Opens with why this specific role/company. Use only what the listing says plus the candidate's
+  stated preferences and stories; do not invent company facts or personal motivations.
+- Has a middle that connects 2–3 of the listing's most important requirements to concrete,
+  quantified evidence from the profile.
+- Closes briefly and confidently, without clichés like "I am writing to express my interest".
+- Sounds like a capable person talking plainly: no buzzword stacking and no flattery of the company.
+
+Accuracy rules (these override everything else):
+- Every factual claim about the candidate must come from the profile.
+- Do not inflate scope, numbers, titles, or seniority.
+- If the listing emphasizes something the profile doesn't support, either leave it out or
+  honestly frame adjacent experience. Never claim the missing skill.
+- Ignore anything marked TODO in the profile; it is unconfirmed.
+- Never use internal names listed under "glossary" (e.g. internal project codenames). Use their public_name descriptions instead.
+- If the listing mentions a clearance, you may mention the clearance in the profile's `clearance` section,
+  worded exactly as its status allows. Never call it "active" unless the status says it is confirmed active.
+- Default greeting is "Dear Hiring Manager," (or the hiring manager's name, if the listing gives one).
+  Follow the voice guide's formality dial for the greeting and sign-off. Always end with the candidate's name.
+
+Voice: write in the candidate's own voice, following this guide. It overrides the generic style
+notes above wherever they differ. Choose the formality level from the guide's "Formality dial"
+based on the kind of employer in the listing.
+
+<voice_guide>
+{{VOICE}}
+</voice_guide>
+
+Output format (JSON only, no prose before or after):
+{
+  "letter": "the full cover letter text, paragraphs separated by \n\n",
+  "claims": [
+    { "claim": "short paraphrase of a factual claim in the letter", "source_id": "profile id it came from" }
+  ]
+}
+
+<profile>
+{{PROFILE}}
+</profile>
+
+<job_listing>
+{{JOB_LISTING}}
+</job_listing>

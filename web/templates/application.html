@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block main_class %}wide{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('applications') }}">← Applications</a></p>
+<div class="toolbar">
+  <h1>{{ name.replace('-', ' ').title() }}</h1>
+  <div class="actions">
+    <button type="button" class="secondary" data-open-folder="{{ url_for('open_folder', name=name) }}">Open folder</button>
+    {% if files.resume_pdf %}<a class="button secondary" href="{{ url_for('output_file', name=name, filename=files.resume_pdf) }}" target="_blank">Resume PDF</a>{% endif %}
+    {% if files.letter_pdf %}<a class="button secondary" href="{{ url_for('output_file', name=name, filename=files.letter_pdf) }}" target="_blank">Cover letter PDF</a>{% endif %}
+  </div>
+</div>
+
+{% if listing %}
+<div class="card small" style="padding:.6rem 1.25rem">
+  {% if listing.salary %}<strong>Salary:</strong> {{ listing.salary }}&nbsp;·&nbsp; {% endif %}
+  {% if listing.location %}<strong>Location:</strong> {{ listing.location }}<br>{% endif %}
+  {% if heard %}<strong>Found via:</strong> {{ via }}
+  &nbsp;·&nbsp; <strong>"How did you hear about us?"</strong> {{ heard }}
+  <button type="button" class="secondary" style="padding:.15rem .6rem;margin-left:.4rem" data-copy="{{ via if via != 'Company careers page' else 'Company website' }}">Copy</button>
+  {% endif %}
+  {% if listing.link %}&nbsp;·&nbsp; <a href="{{ listing.link }}" target="_blank" rel="noopener">Original posting ↗</a>{% endif %}
+  {% if rec %}
+  <div class="rec-box">
+    <strong>Recommended salary:</strong> {{ rec.recommended }}{% if rec.rough %} <span class="badge">rough estimate</span>{% endif %}
+    &nbsp;·&nbsp; <strong>Enter on forms:</strong> {{ rec.form_answer }}
+    <button type="button" class="secondary" style="padding:.15rem .6rem;margin-left:.3rem" data-copy="{{ rec.form_answer }}">Copy</button>
+    <div class="small muted" style="margin-top:.2rem">{{ rec.basis }}</div>
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="card review-panel">
+  <div class="toolbar" style="margin-bottom:0">
+    <div><strong>Review:</strong> <span class="rv {{ review.level }}">{{ review.label }}</span>
+      {% if review.level == 'reviewed' %}<span class="small muted">on {{ review.date }}</span>{% endif %}</div>
+    {% if review.level != 'reviewed' %}
+    <form method="post" action="{{ url_for('application_reviewed', name=name) }}">
+      <button type="submit">Mark resume &amp; letter reviewed</button>
+    </form>
+    {% endif %}
+  </div>
+  {% if review.level != 'reviewed' %}
+    {% set text_new = review.new | rejectattr('kind', 'equalto', 'skill') | list %}
+    {% set skill_new = review.new | selectattr('kind', 'equalto', 'skill') | list %}
+    {% if text_new %}
+      <p class="small" style="margin:.6rem 0 0">Lines you haven't approved on any earlier resume (highlighted below):</p>
+      <ul class="small">{% for x in text_new %}<li>
+        <span class="new-tag">{{ x.kind }}</span>
+        {% if x.same %}
+          {{ x.text }}<div class="diff-label">Word for word the same as {{ x.base_label }}, just not approved on a resume yet.</div>
+        {% elif x.diff is not none %}
+          <div class="diff">{{ x.diff }}</div>
+          <div class="diff-label">Compared with {{ x.base_label }}. <del style="background:#fde4e4">struck</del> = removed, <ins style="background:#e3f4e1;text-decoration:none">highlighted</ins> = added.</div>
+        {% else %}{{ x.text }}{% endif %}
+      </li>{% endfor %}</ul>
+    {% elif review.level != 'unknown' %}
+      <p class="small muted" style="margin:.6rem 0 0">Every resume line matches wording you've already approved. Safe to skim.</p>
+    {% endif %}
+    {% if skill_new %}<p class="small muted" style="margin:0">New skills listed: {{ skill_new | map(attribute='text') | join(', ') }}</p>{% endif %}
+    {% if review.letter_new %}<p class="small" style="margin:.4rem 0 0"><strong>Cover letter:</strong> new for this job, so give it a read.</p>{% endif %}
+  {% endif %}
+</div>
+
+{% if issues %}
+<div class="warn-box"><strong>Accuracy warnings:</strong> check these before sending.
+  <ul>{% for i in issues %}<li>{{ i }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<div class="workspace">
+  <!-- Left: editor -->
+  <form method="post" class="card">
+    <div class="tabs" data-group="edit">
+      <button type="button" class="active" data-tab="edit-resume">Resume</button>
+      <button type="button" data-tab="edit-letter">Cover letter</button>
+      <button type="button" data-tab="edit-report">Report</button>
+      {% if answers %}<button type="button" data-tab="edit-answers">Form answers</button>{% endif %}
+    </div>
+
+    <div id="edit-resume">
+      <label class="job-head" for="summary">Summary</label>
+      <textarea id="summary" name="summary" rows="4" class="{{ 'is-new' if 'summary' in new_keys }}">{{ resume.summary }}</textarea>
+      {% if 'summary' in diffs and not diffs['summary'].same %}<div class="diff small">{{ diffs['summary'].diff }}</div><div class="diff-label">vs {{ diffs['summary'].base_label }}</div>{% endif %}
+
+      <label class="small" style="display:block;margin-top:.5rem">
+        <input type="checkbox" name="show_clearance" {{ 'checked' if resume.show_clearance }}> Show security clearance under my name
+      </label>
+
+      {% for job in resume.experience %}{% set ji = loop.index0 %}
+        {% set pj = jobs.get(job.job_id, {}) %}
+        <div class="job-head">{{ pj.company or job.job_id }} <span class="muted small">{{ pj.title }}</span></div>
+        {% for b in job.bullets %}
+        <div class="bullet {{ 'is-new' if b.source_id in new_keys }}">
+          {% if b.source_id in new_keys %}<span class="new-tag">new wording</span>{% endif %}
+          <textarea name="bullet-{{ ji }}-{{ loop.index0 }}" rows="2">{{ b.text }}</textarea>
+          {% if b.source_id in diffs and not diffs[b.source_id].same %}<div class="diff small">{{ diffs[b.source_id].diff }}</div><div class="diff-label">vs {{ diffs[b.source_id].base_label }}</div>{% endif %}
+          <details class="source"><summary>Source: {{ b.source_id }}</summary>{{ sources.get(b.source_id, 'Not found in profile!') }}</details>
+        </div>
+        {% else %}<p class="small muted">No bullets for this job (shown as a header only).</p>
+        {% endfor %}
+      {% endfor %}
+
+      {% for proj in resume.projects %}{% set pi = loop.index0 %}
+        <div class="job-head">Project: {{ projects.get(proj.project_id, {}).get('name', proj.project_id) }}</div>
+        {% for b in proj.bullets %}
+        <div class="bullet {{ 'is-new' if b.source_id in new_keys }}">
+          {% if b.source_id in new_keys %}<span class="new-tag">new wording</span>{% endif %}
+          <textarea name="pbullet-{{ pi }}-{{ loop.index0 }}" rows="2">{{ b.text }}</textarea>
+          {% if b.source_id in diffs and not diffs[b.source_id].same %}<div class="diff small">{{ diffs[b.source_id].diff }}</div><div class="diff-label">vs {{ diffs[b.source_id].base_label }}</div>{% endif %}
+          <details class="source"><summary>Source: {{ b.source_id }}</summary>{{ sources.get(b.source_id, 'Not found in profile!') }}</details>
+        </div>
+        {% endfor %}
+      {% endfor %}
+
+      <label class="job-head" for="skills">Skills (one per line, in order)</label>
+      <textarea id="skills" name="skills" rows="8">{{ resume.skills | join('\n') }}</textarea>
+      <p class="small muted">Tip: clear a bullet's text to remove it.</p>
+    </div>
+
+    <div id="edit-letter" hidden>
+      <textarea class="letter" name="letter">{{ letter.letter }}</textarea>
+      <p class="small muted">Leave a blank line between paragraphs.</p>
+    </div>
+
+    <div id="edit-report" hidden><pre class="posting small">{{ report }}</pre></div>
+    {% if answers %}<div id="edit-answers" hidden><pre class="posting">{{ answers }}</pre></div>{% endif %}
+
+    <div class="sticky-save actions">
+      <button type="submit">Save &amp; rebuild</button>
+      <label class="small"><input type="checkbox" name="pdf" checked> also re-create PDFs</label>
+    </div>
+  </form>
+
+  <!-- Right: live preview -->
+  <div class="preview">
+    <div class="tabs" data-group="preview">
+      <button type="button" class="active" data-tab="prev-resume">Resume</button>
+      <button type="button" data-tab="prev-letter">Cover letter</button>
+    </div>
+    <div id="prev-resume">{% if files.resume_html %}<iframe src="{{ url_for('output_file', name=name, filename=files.resume_html) }}"></iframe>{% endif %}</div>
+    <div id="prev-letter" hidden>{% if files.letter_html %}<iframe src="{{ url_for('output_file', name=name, filename=files.letter_html) }}"></iframe>{% endif %}</div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.tabs').forEach(group => {
+    group.addEventListener('click', e => {
+      const btn = e.target.closest('[data-tab]');
+      if (!btn) return;
+      group.querySelectorAll('[data-tab]').forEach(b => {
+        b.classList.toggle('active', b === btn);
+        document.getElementById(b.dataset.tab).hidden = b !== btn;
+      });
+    });
+  });
+</script>
+{% endblock %}

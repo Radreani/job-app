@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ p.contact.name }} Resume</title>
+<style>
+  @page { size: Letter; margin: 0.5in 0.6in; }
+  * { box-sizing: border-box; }
+  body { font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.3;
+         color: #1a1a1a; max-width: 8.5in; margin: 0 auto; padding: 0.4in 0.6in; }
+  @media print { body { padding: 0; } }
+  h1 { font-size: 20pt; letter-spacing: 0.04em; margin: 0; text-align: center; color: #1f3a5f; }
+  .contact { text-align: center; margin: 2px 0 0; font-size: 9.5pt; }
+  .contact a { color: inherit; text-decoration: none; }
+  .clearance { text-align: center; font-weight: 600; font-size: 9.5pt; margin-top: 2px; }
+  h2 { font-size: 11pt; text-transform: uppercase; letter-spacing: 0.08em; color: #1f3a5f;
+       border-bottom: 1.5px solid #1f3a5f; margin: 12px 0 5px; padding-bottom: 1px; }
+  .summary { margin: 0; }
+  .job { margin-bottom: 7px; break-inside: avoid; }
+  .row { display: flex; justify-content: space-between; gap: 12px; }
+  .org { font-weight: 700; }
+  .title { font-style: italic; }
+  .dates, .loc { white-space: nowrap; }
+  ul { margin: 2px 0 0 0; padding-left: 16px; }
+  li { margin-bottom: 1.5px; }
+  .skills { margin: 0; }
+</style>
+</head>
+<body>
+  <h1>{{ p.contact.name }}</h1>
+  <div class="contact">
+    {{ p.contact.location | clean }}
+    {%- if p.contact.phone %} &nbsp;|&nbsp; {{ p.contact.phone }}{% endif %}
+    {%- if p.contact.email %} &nbsp;|&nbsp; <a href="mailto:{{ p.contact.email }}">{{ p.contact.email }}</a>{% endif %}
+    {%- for link in p.contact.links or [] %} &nbsp;|&nbsp; <a href="{{ link.url }}">{{ link.url | replace("https://", "") | replace("www.", "") }}</a>{% endfor %}
+  </div>
+  {% if r.show_clearance and p.clearance and p.clearance.level %}
+  <div class="clearance">{{ p.clearance.level }} Security Clearance{% if p.clearance.held_at | clean %} · held at {{ p.clearance.held_at }}{% endif %}</div>
+  {% endif %}
+
+  <h2>Summary</h2>
+  <p class="summary">{{ r.summary }}</p>
+
+  <h2>Skills</h2>
+  <p class="skills">{{ r.skills | join(" · ") }}</p>
+
+  <h2>Experience</h2>
+  {% for job in jobs %}
+  <div class="job">
+    <div class="row">
+      <span><span class="org">{{ job.company }}</span>{% if job.location | clean %}, {{ job.location }}{% endif %}</span>
+      <span class="dates">{{ job.start | date }}{% if job.start | clean %} – {% endif %}{{ job.end | date }}</span>
+    </div>
+    <div class="title">{{ job.title | clean }}</div>
+    {% if job.chosen %}
+    <ul>{% for b in job.chosen %}<li>{{ b.text }}</li>{% endfor %}</ul>
+    {% endif %}
+  </div>
+  {% endfor %}
+
+  {% if projects %}
+  <h2>Projects</h2>
+  {% for proj in projects %}
+  <div class="job">
+    <div class="row"><span class="org">{{ proj.name }}</span>
+      {% if proj.link %}<a class="dates" href="{{ proj.link }}">{{ proj.link }}</a>{% endif %}</div>
+    <ul>{% for b in proj.chosen %}<li>{{ b.text }}</li>{% endfor %}</ul>
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  <h2>Education</h2>
+  {% for edu in p.education or [] %}
+  <div class="row">
+    <span><span class="org">{{ edu.school }}</span>, {{ edu.degree }}</span>
+    <span class="dates">{{ edu.end | clean }}</span>
+  </div>
+  {% endfor %}
+
+  {% if p.certifications %}
+  <h2>Certifications</h2>
+  {% for c in p.certifications %}
+  <div class="row"><span>{{ c.name }}</span><span class="dates">{{ c.year | clean }}</span></div>
+  {% endfor %}
+  {% endif %}
+</body>
+</html>

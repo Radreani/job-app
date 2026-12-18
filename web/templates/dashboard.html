@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Dashboard</h1>
+<p class="muted">Your job search at a glance.</p>
+
+<div class="grid stats">
+  {% for s in ['new', 'applied', 'interviewing', 'offer', 'skipped', 'closed'] %}
+  <a class="card stat" href="{{ url_for('tracker', show='all') }}" style="text-decoration:none;color:inherit">
+    <div class="n">{{ counts[s] }}</div><div class="label">{{ s }}</div>
+  </a>
+  {% endfor %}
+</div>
+
+{% if nav_new or (tailor_run and tailor_run.running) %}
+<div class="card toolbar">
+  {% if tailor_run and tailor_run.running %}
+    <span>Tailoring is running for {{ tailor_run.listings | length }} listing(s)…</span>
+    <a class="button secondary" href="{{ url_for('tailor_status') }}">View progress</a>
+  {% else %}
+    <span><strong>{{ nav_new }}</strong> new listing(s) waiting for a resume and cover letter.</span>
+    <a class="button" href="{{ url_for('tailor_status') }}">Tailor all new</a>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if due %}
+<div class="card fu-card">
+  <strong>Follow-ups due ({{ due | length }})</strong>
+  <ul class="small" style="margin:.4rem 0">
+    {% for r in due %}<li>{{ r.Company }}: {{ r.Role }}, applied {{ r._fu.applied.strftime('%b') }} {{ r._fu.applied.day }}</li>{% endfor %}
+  </ul>
+  <a class="button" href="{{ url_for('tracker') }}">Open the Tracker to draft notes</a>
+</div>
+{% endif %}
+
+<h2>In progress</h2>
+<div class="card">
+  {% if active %}
+  <table>
+    <tr><th>Status</th><th>Company</th><th>Role</th><th>Notes</th></tr>
+    {% for r in active %}
+    <tr>
+      <td><span class="badge {{ r.Status }}">{{ r.Status }}</span></td>
+      <td>{{ r.Company }}</td>
+      <td>{% if r.Link %}<a href="{{ r.Link }}" target="_blank" rel="noopener">{{ r.Role }}</a>{% else %}{{ r.Role }}{% endif %}</td>
+      <td class="small muted">{{ r.Notes }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">Nothing in progress yet.</p>
+  {% endif %}
+</div>
+
+<h2>Latest from the job watch</h2>
+<div class="card markdown">
+  {% if latest_html %}{{ latest_html | safe }}{% else %}<p class="muted">No job-watch results yet.</p>{% endif %}
+  <p class="small"><a href="{{ url_for('inbox') }}">Open the inbox →</a></p>
+</div>
+{% endblock %}

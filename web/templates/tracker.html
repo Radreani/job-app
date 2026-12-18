@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="toolbar">
+  <div>
+    <h1>Tracker</h1>
+    <p class="muted">Every listing found, by stage. Change a status or note, then save.</p>
+  </div>
+  <div class="actions">
+    {% if linkedin %}<button type="button" class="secondary" data-copy="{{ linkedin }}" title="{{ linkedin }}">Copy LinkedIn URL</button>{% endif %}
+    <a class="button" href="{{ url_for('tailor_status') }}">Tailor all new{% if nav_new %} ({{ nav_new }}){% endif %}</a>
+    {% if show == 'open' %}
+      <a class="button secondary" href="{{ url_for('tracker', show='all') }}">Show skipped &amp; closed ({{ hidden }})</a>
+    {% else %}
+      <a class="button secondary" href="{{ url_for('tracker', show='open') }}">Hide skipped &amp; closed</a>
+    {% endif %}
+  </div>
+</div>
+
+<form method="post">
+  {% for g in groups %}
+  <section class="card stage">
+    <h2 class="stage-title">{{ g.title }} <span class="stage-count">{{ g.rows | length }}</span></h2>
+    {% if g.hint %}<p class="small muted stage-hint">{{ g.hint }}</p>{% endif %}
+    {% if g.rows %}
+    <table>
+      <tr><th style="width:8.5rem">Status</th><th>Company</th><th>Role</th><th>Where</th><th>Found</th><th style="width:28%">Notes</th><th>Files</th></tr>
+      {% for i, r in g.rows %}
+      <tr>
+        <td>
+          <select name="status-{{ i }}">
+            {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == r.Status }}>{{ s }}</option>{% endfor %}
+          </select>
+        </td>
+        <td>{{ r.Company }}{% if r._via %}<div class="small muted" title="How did you hear about us? {{ r._heard }}">via {{ r._via }}</div>{% endif %}</td>
+        <td>{% if r.Link %}<a href="{{ r.Link }}" target="_blank" rel="noopener">{{ r.Role }}</a>{% else %}{{ r.Role }}{% endif %}</td>
+        <td class="small">{{ r['Remote?'] }}{% if r._salary %}<div class="muted">{{ r._salary }}</div>{% endif %}{% if r._rec %}<div title="{{ r._rec.basis }}"><strong>Rec:</strong> {{ r._rec.recommended }}{% if r._rec.rough %} <span class="muted">(rough)</span>{% endif %}</div>{% endif %}</td>
+        <td class="small muted">{{ r.Found }}</td>
+        <td><input type="text" name="notes-{{ i }}" value="{{ r.Notes }}"></td>
+        <td class="small" style="white-space:nowrap">
+          {% if r._folder %}
+            <button type="button" class="secondary" data-open-folder="{{ url_for('open_folder', name=r._folder) }}">Open folder</button>
+            <a href="{{ url_for('application', name=r._folder) }}">View</a>
+            {% if r._review %}<div style="margin-top:.25rem"><span class="rv {{ r._review.level }}">{{ r._review.label }}</span></div>{% endif %}
+          {% else %}<span class="muted">none yet</span>{% endif %}
+          {% if r._fu %}
+          <div class="fu fu-{{ r._fu.state }}">
+            <div>{{ r._fu.label }}</div>
+            {% if r._fu.state == 'due' %}
+              <div class="actions" style="margin-top:.25rem">
+                {% if r._note == 'ready' %}
+                  <a class="button" href="{{ url_for('followup_note', name=r._folder) }}">View note</a>
+                {% elif r._note == 'drafting' %}
+                  <span class="muted">Drafting… refresh in a minute</span>
+                {% else %}
+                  <button type="submit" formaction="{{ url_for('followup_draft') }}" name="key" value="{{ r.Link or (r.Company ~ '|' ~ r.Role) }}" class="secondary">Draft note</button>
+                {% endif %}
+                <button type="submit" formaction="{{ url_for('followup_done') }}" name="key" value="{{ r.Link or (r.Company ~ '|' ~ r.Role) }}" class="secondary" title="Log that you followed up (starts the next 14-day clock)">Mark followed up</button>
+              </div>
+            {% endif %}
+          </div>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+      <p class="small muted" style="margin:0">Nothing here right now.</p>
+    {% endif %}
+  </section>
+  {% endfor %}
+  <div class="card sticky-save actions">
+    <button type="submit">Save changes</button>
+    <span class="small muted">Saves to jobs/TRACKER.md. Rows move to their new section after saving.</span>
+  </div>
+</form>
+{% endblock %}

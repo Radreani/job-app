@@ -1,0 +1,108 @@
+# MASTER PROFILE (SAMPLE): the single source of truth for every resume and cover letter.
+# This is a fictional example person. Replace everything with your own facts.
+#
+# Rules:
+#   - Be MORE complete than any resume. The app chooses what to use.
+#   - Every bullet has a unique id; generated output cites these ids.
+#   - Only write things that are true. Lines with a to-do marker need your input.
+
+contact:
+  name: "Alex Rivera"
+  email: "alex.rivera@example.com"
+  phone: "555-0100"
+  location: "Springfield, IL"
+  links:
+    - label: "LinkedIn"
+      url: "https://www.linkedin.com/in/example"
+
+summary_notes:
+  - "Software engineer with about 3 years of professional Python and web experience."
+  - "Built internal tools for a veterinary clinic network; enjoys work that helps people and animals."
+
+# Internal names → how to describe them publicly (never put codenames in a resume).
+glossary:
+  - internal: "Project Falcon"
+    public_name: "internal scheduling service"
+
+# Facts the candidate has confirmed about wording. The Tailor button follows these.
+accuracy_rules:
+  - "Used the CI pipeline but did not build it; never claim setup."
+  - "Never mention salary flexibility in any document."
+
+experience:
+  - id: bluebird
+    company: "Bluebird Pet Health (fictional)"
+    title: "Software Engineer"
+    location: "Remote"
+    start: "2023-03"
+    end: "present"
+    context: "Veterinary clinic software, 40-person company. Team of 5 engineers."
+    bullets:
+      - id: bluebird-1
+        text: "Built a Django appointment-reminder service that sends 20,000 texts a month to pet owners."
+        tags: [python, django, web, healthcare, veterinary]
+      - id: bluebird-2
+        text: "Cut page load time of the clinic dashboard from 4 seconds to under 1 second by adding query indexes and caching."
+        tags: [performance, sql, postgres, web]
+      - id: bluebird-3
+        text: "Wrote unit and integration tests for the billing module, raising coverage from 35% to 80%."
+        tags: [testing, python, quality]
+  - id: acme
+    company: "Acme Analytics (fictional)"
+    title: "Junior Developer"
+    location: "Springfield, IL"
+    start: "2021-06"
+    end: "2023-02"
+    context: "Analytics consultancy."
+    bullets:
+      - id: acme-1
+        text: "Built Python ETL scripts that loaded client sales data into a reporting database every night."
+        tags: [python, etl, data, sql]
+      - id: acme-2
+        text: "Created React dashboards used by 12 client accounts."
+        tags: [react, javascript, web, data-visualization]
+
+projects:
+  - id: proj-birds
+    name: "Backyard Bird Sound Classifier (personal project)"
+    description: "Small ML model that identifies common bird calls."
+    link: ""
+    bullets:
+      - id: proj-birds-1
+        text: "Trained a scikit-learn classifier on 500 labeled bird-call clips to recognize 8 common species."
+        tags: [machine-learning, python, audio, animals]
+
+skills:
+  - { name: "Python", level: expert, years: 4 }
+  - { name: "Django", level: proficient, years: 3 }
+  - { name: "SQL / PostgreSQL", level: proficient, years: 3 }
+  - { name: "JavaScript / React", level: familiar, years: 2 }
+  - { name: "Unit & integration testing", level: proficient, years: 3 }
+  - { name: "scikit-learn", level: familiar }
+
+education:
+  - id: edu-1
+    school: "Springfield State University (fictional)"
+    degree: "B.S. Computer Science"
+    start: "2017"
+    end: "2021"
+    details: []
+
+certifications: []
+awards: []
+
+clearance: {}
+
+stories:
+  - id: story-dashboard
+    title: "Making the slow dashboard fast"
+    text: >
+      Vets complained the clinic dashboard took seconds to load. I profiled it, found missing
+      database indexes and repeated queries, added indexes and caching, and got it under a second.
+
+preferences:
+  years_experience: 3        # used for salary estimates and fit
+  target_roles: ["Software Engineer at a mission-driven company"]
+  work_mode: "Remote preferred; hybrid OK near Springfield, IL."
+  relocation: false
+  motivation: "Wants work that helps people and animals."

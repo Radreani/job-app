@@ -1,0 +1,5 @@
+anthropic>=2.22
+pyyaml
+jinja2
+flask
+markdown

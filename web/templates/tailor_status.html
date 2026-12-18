@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Tailor all new</h1>
+<p class="muted">Starts Claude Code in the background to write a resume and cover letter for every listing
+  with status <span class="badge new">new</span>. It uses your Claude subscription (no API cost) and follows
+  <code>prompts/tailor_all_new.txt</code>, which you can read or edit.</p>
+
+{% if state %}
+<div class="card">
+  <div class="toolbar" style="margin-bottom:.5rem">
+    <div>
+      <strong>Latest run:</strong> started {{ state.started }} for {{ state.listings | length }} listing(s)
+      {% if state.running %}<span class="badge applying">running</span>
+      {% elif state.running is none and not state.finished %}<span class="badge">unknown</span>
+      {% elif state.exit_code == 0 %}<span class="badge applied">finished {{ state.finished }}</span>
+      {% else %}<span class="badge" style="background:#fbe9e9;color:var(--bad)">stopped with an error</span>{% endif %}
+    </div>
+    {% if state.running %}<a class="button secondary" href="{{ url_for('tailor_status') }}">Refresh</a>{% endif %}
+  </div>
+  <ul class="small">{% for l in state.listings %}<li>{{ l }}</li>{% endfor %}</ul>
+  {% if state.running is none and not state.finished %}
+    <p class="small muted">This run was started before the app was last restarted, so its status can't be checked here. The log below still updates.</p>
+  {% endif %}
+  <details {{ 'open' if state.running or (state.finished and state.exit_code != 0) }}>
+    <summary class="small">Log</summary>
+    <pre class="posting small" style="max-height:24rem;overflow:auto">{{ state.log_tail or '(nothing yet)' }}</pre>
+  </details>
+  {% if state.finished and state.exit_code == 0 %}
+    <a class="button" href="{{ url_for('applications') }}">Review the new applications</a>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="card">
+  {% if not claude %}
+    <p>Claude Code wasn't found on this computer, so this button can't run.</p>
+  {% elif pending %}
+    <p style="margin-top:0">Ready to tailor <strong>{{ pending | length }}</strong> listing(s):</p>
+    <ul>{% for r, f in pending %}<li>{{ r.Company }}: {{ r.Role }} <span class="small muted">({{ f }})</span></li>{% endfor %}</ul>
+    <form method="post" action="{{ url_for('tailor_new') }}">
+      <button type="submit" {{ 'disabled' if state and state.running }}>Tailor all {{ pending | length }} now</button>
+      <span class="small muted">Each listing takes a few minutes and some of your usage limit.</span>
+    </form>
+  {% else %}
+    <p class="muted" style="margin:0">No listings with status "new" to tailor right now.</p>
+  {% endif %}
+  {% if missing %}
+    <p class="small muted">Skipped ({{ missing | length }}): marked "new" but no saved posting in the inbox:
+      {% for r in missing %}{{ r.Company }}: {{ r.Role }}{{ ', ' if not loop.last }}{% endfor %}</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+# Job watch list (SAMPLE): what the scheduled "job watch" task checks on each run.
+# Edit freely. `careers:` is a known careers page; `find:` means search for it first.
+
+companies:
+  - name: 'Example Company'
+    why: 'Replace with companies you want watched.'
+    find: 'Example Company careers'
+
+boards:
+  - name: Tech Jobs for Good
+    url: https://techjobsforgood.com/jobs/?q=software+engineer&remote=true
+  - name: Idealist (nonprofits)
+    url: https://www.idealist.org/en/jobs?q=software%20engineer
+  - name: Climatebase
+    url: https://climatebase.org/jobs?l=&q=software+engineer
+  - name: Hacker News "Who is hiring?" (latest monthly thread)
+    find: "Ask HN: Who is hiring? <current month and year>"
+
+usajobs:
+  command: .venv/Scripts/python.exe search.py --source usajobs --json
+  note: Federal roles near your location or remote. Needs USAJOBS_API_KEY and USAJOBS_EMAIL.
+
+searches:
+  - 'remote software engineer veterinary OR "animal health" job'
+  - 'remote "software engineer" "2+ years" OR "3+ years" Python healthcare OR nonprofit'
+
+fit_rules:
+  must:
+    - Full-time (or contract-to-hire).
+    - 'Location: remote within the US, OR hybrid within an easy commute of your city.'
+    - Reasonable level for your years of experience.
+    - Still open on the employer's own careers page.
+  prefer:
+    - Mission that helps people or animals.
+    - Python.
+  avoid:
+    - Roles requiring far more experience than you have.
+  pay: Don't filter mission-driven roles out by salary.
+
+ranking:
+  - Mission fit first, then work mode (remote > hybrid > onsite), then level fit, then skills, then freshness.
+per_run_limit: 12
